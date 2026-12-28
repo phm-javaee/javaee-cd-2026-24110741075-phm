@@ -22,7 +22,8 @@
 | 数据库 | MySQL 8.x，字符集 utf8mb4 | 驱动 `mysql-connector-j 8.0.33` |
 | 视图层 | JSP + Struts2 标签 + 原生 CSS | 无前端框架 |
 | 日志 | Log4j 2.20.0（控制台输出） | — |
-| 依赖管理 | 工程内 `WEB-INF/lib` 托管第三方 jar | 未使用 Maven |
+| 依赖管理 | Maven 3.9（`pom.xml`）+ 工程内 `WEB-INF/lib` 托管 jar | 两者版本一一对应：Maven 用于命令行构建 WAR，`WEB-INF/lib` 供 Eclipse 直接发布 |
+| 版本管理 | Git 2.56 + GitHub（`phm-javaee`） | 源码托管于 GitHub 私有/公开仓库 |
 
 ## 三、目录结构
 
@@ -31,6 +32,14 @@ ClubSign/
 ├── README.md                     # 项目说明（本文件）
 ├── AI_LOG.md                     # AI 协作记录（时间、工具、目的、要点、产出、采纳情况）
 ├── .gitignore                    # 忽略编译产物、IDE 配置、本地配置与密钥
+├── pom.xml                       # Maven 构建描述（war 打包、依赖版本、JDK 1.8）
+├── env.bat                       # 项目级环境变量（JAVA_HOME / CATALINA_HOME / PATH 等）
+├── build.bat                     # 一键 Maven 构建 → target/ClubSign.war
+├── deploy.bat                    # 一键部署 WAR 到 Tomcat 9 并重启、探活
+├── db-init.bat                   # 一键执行 db/clubsign.sql 初始化数据库
+├── check-env.ps1                 # 环境自检（JDK / Maven / MySQL / Tomcat / Git / GitHub）
+├── start-tomcat.bat              # 启动 Tomcat 9（调用 env.bat）
+├── stop-tomcat.bat               # 停止 Tomcat 9
 ├── db/
 │   ├── clubsign.sql              # 建库建表 + 初始化演示数据脚本
 │   └── db.properties.example     # 数据源配置示例（不含真实密码）
@@ -51,10 +60,81 @@ ClubSign/
     │   └── webapp/               # JSP 页面、静态资源、WEB-INF/lib 依赖 jar
 ```
 
-## 四、数据库初始化
+## 四、开发环境（JDK / Maven / MySQL / Tomcat / Git）
 
-1. 启动 MySQL 8.x，确认账号具备建库权限。
-2. 执行脚本（脚本会自动创建数据库 `clubsign` 并写入演示数据）：
+### 1. 组件与版本要求
+
+| 组件 | 版本要求 | 本机路径（`env.bat` 默认值） | 用途 |
+| --- | --- | --- | --- |
+| JDK | 1.8（必须） | `D:\Java\jdk1.8.0_504` | 编译与运行；Struts2 2.5 与 Tomcat 9 均要求 Java 8 |
+| Maven | 3.6+ | `D:\apache-maven-3.9.16` | 命令行构建 WAR（`mvn clean package`） |
+| MySQL | 8.0 | `C:\Program Files\MySQL\MySQL Server 8.0` | 数据库服务（Windows 服务名 `MySQL80`） |
+| Tomcat | 9.0（Servlet 3.1 / `javax.*`） | `D:\apache-tomcat-9.0.121` | Web 容器；**不可用 Tomcat 10**（`jakarta.*` 包名不兼容） |
+| Git | 2.40+ | `C:\Program Files\Git` | 版本管理与 GitHub 推送 |
+
+> 注意：本机系统变量 `JAVA_HOME` 目前指向 `D:\jdk-24`（JDK 24）。JDK 24 无法用 `-source 1.8` 稳定编译本项目，**所有构建与运行请走 `env.bat`**，它会把 `JAVA_HOME` 覆盖为 JDK 8，且只影响当前命令行窗口。
+
+### 2. 环境变量统一入口：`env.bat`
+
+```bat
+cd /d D:\eclipse-workspace\ClubSign
+call env.bat
+```
+
+执行后当前窗口内 `java`、`javac`、`mvn`、`mysql`、`git`、`catalina` 均可直接使用，并输出如下自检信息：
+
+```
+[env] JAVA_HOME     = D:\Java\jdk1.8.0_504  (javac 1.8.0_504)
+[env] CATALINA_HOME = D:\apache-tomcat-9.0.121
+[env] M2_HOME       = D:\apache-maven-3.9.16
+[env] MYSQL_HOME    = C:\Program Files\MySQL\MySQL Server 8.0
+[env] GIT           = C:\Program Files\Git
+```
+
+换机器时只改 `env.bat` 顶部 5 个 `CLUBSIGN_*` 路径即可，无需改动系统环境变量。
+
+### 3. 一键脚本
+
+| 脚本 | 作用 | 前置条件 |
+| --- | --- | --- |
+| `db-init.bat` | 执行 `db/clubsign.sql`，重建 `clubsign` 库并写入演示数据 | MySQL80 服务已启动 |
+| `build.bat` | `mvn clean package`，产物 `target/ClubSign.war` | 无需额外配置，内部自动 `call env.bat` |
+| `deploy.bat` | 停止 Tomcat → 清理旧部署 → 复制 WAR → 启动 → 探活 `toLogin.action` | 已执行 `build.bat` |
+| `start-tomcat.bat` | 仅启动 Tomcat 9 并等待就绪 | — |
+| `stop-tomcat.bat` | 停止 Tomcat 9 | — |
+| `check-env.ps1` | 逐项自检 JDK / Maven / MySQL / Tomcat / Git / GitHub 连通性与远端可读 | — |
+
+环境自检命令：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\check-env.ps1
+```
+
+预期 7 项全部“通过”（JDK 1.8、Maven、MySQL 8、Tomcat 9、Git、访问 github.com、GitHub 远端读取）。
+
+### 4. Maven 与 IDE 的双轨关系
+
+- **Maven**：`pom.xml` 声明与 `WEB-INF/lib` 完全同版本的依赖（struts2-core 2.5.33、ognl 3.1.29、freemarker 2.3.31、javassist 3.20.0-GA、commons-fileupload 1.4、commons-io 2.6、commons-lang3 3.8.1、protobuf-java 3.21.9、log4j 2.20.0、mysql-connector-j 8.0.33），`javax.servlet-api 3.1.0` 为 `provided`；`struts.xml`、`log4j2.xml`、`db.properties` 由 `src/main/java` 复制进 `WEB-INF/classes`。
+- **Eclipse**：原有 `.classpath`／`.project` 与 `WEB-INF/lib` 保持不变，仍可直接 `Run on Server` 发布到 Tomcat 9，两种方式互不干扰。
+- `target/`、`build/` 均在 `.gitignore` 中，构建产物不入库。
+
+### 5. GitHub 访问与推送
+
+```bat
+call env.bat
+git remote -v                      # origin = https://github.com/phm-javaee/javaee-cd-2026-24110741075-phm.git
+git ls-remote --heads origin       # 验证能够读取远端（无需凭据，公开仓库即可）
+git add -A && git commit -m "..."  # 本地提交
+git push origin main               # 推送需 GitHub 账号凭据（HTTPS Token 或 SSH Key）
+```
+
+- 凭据配置二选一：HTTPS 使用 Personal Access Token（`git config --global credential.helper manager` 由 Git Credential Manager 保存）；或使用 SSH（`ssh-keygen` 后把公钥加到 GitHub 账号）。
+- 若 `git ls-remote` 失败，先排查网络/代理（`check-env.ps1` 会同时检测 `https://github.com` 是否可达）。
+
+## 五、数据库初始化
+
+1. 启动 MySQL 8.x（本机为 Windows 服务 `MySQL80`），确认账号具备建库权限。
+2. 执行脚本（脚本会自动创建数据库 `clubsign` 并写入演示数据），**推荐直接双击 `db-init.bat`**，或手动执行：
 
    ```bash
    mysql -uroot -p < db/clubsign.sql
@@ -63,13 +143,11 @@ ClubSign/
 3. 脚本默认字符集 `utf8mb4`，排序规则 `utf8mb4_general_ci`，存储引擎 InnoDB。
 4. 演示数据包含 1 个管理员、3 个学生、5 个社团、6 个活动、10 条报名记录、4 条签到记录。
 
-## 五、本地运行步骤（他机复现）
+## 六、本地运行步骤（他机复现）
 
 ### 1. 环境准备
 
-- JDK 1.8（`JAVA_HOME` 指向 JDK 8）
-- Tomcat 9.0（`CATALINA_HOME` 指向 Tomcat 9）
-- MySQL 8.x 已启动并可连接
+按“四、开发环境”逐项安装 JDK 1.8 / Maven / MySQL 8 / Tomcat 9 / Git，并修改 `env.bat` 中的 5 个 `CLUBSIGN_*` 路径；执行 `check-env.ps1` 确认全部通过。
 
 ### 2. 配置数据源
 
@@ -99,9 +177,16 @@ jdbc.password=你的数据库密码
 2. 目标运行时选择 Apache Tomcat v9.0，JDK 选择 JavaSE-1.8；
 3. 将工程发布到 Tomcat 9，启动服务器。
 
-**方式 B：脚本启动**
+**方式 B：Maven 构建 + 脚本部署（推荐，命令行可复现）**
 
-按需修改 `start-tomcat.bat` 中的 `JAVA_HOME`、`CATALINA_HOME` 后双击运行。
+1. 双击 `db-init.bat` 初始化数据库；
+2. 双击 `build.bat`，生成 `target/ClubSign.war`；
+3. 双击 `deploy.bat`，自动部署到 Tomcat 9 并重启、探活；
+4. 浏览器访问 `http://localhost:8080/ClubSign/`。
+
+**方式 C：Eclipse 内 Tomcat 启动**
+
+按方式 A 导入工程后直接 `Run on Server`；Tomcat 9 需指向 `D:\apache-tomcat-9.0.121`（或 `env.bat` 中的路径），JRE 选择 JavaSE-1.8。
 
 ### 4. 访问系统
 
@@ -122,14 +207,14 @@ http://localhost:8080/ClubSign/
 | 学生 | student2 | 123456 | 同上，活动 2 进行中可自助签到 |
 | 学生 | student3 | 123456 | 同上 |
 
-## 六、主要功能一览
+## 七、主要功能一览
 
 - **活动管理（管理员）**：活动新增、编辑、发布、结束、删除；按关键词/状态检索；查看报名名单。
 - **报名（学生）**：浏览活动、在线报名、取消报名、查看我的报名记录。
 - **签到**：学生在签到时间窗内自助签到；管理员在报名名单中代签、撤销签到；查看全部签到记录。
 - **统计**：管理员总览（活动数、报名数、签到数、签到率）、活动维度统计、社团维度统计；学生个人报名/签到/即将参加统计。
 
-## 七、AI 工具使用声明
+## 八、AI 工具使用声明
 
 本项目在课程设计过程中使用了 AI 编程助手（豆包 / 大模型对话）作为辅助工具，使用范围包括：
 

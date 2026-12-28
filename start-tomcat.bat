@@ -2,14 +2,15 @@
 chcp 65001 >nul
 title ClubSign - Tomcat 9
 
-rem 请先在系统环境变量中配置 JAVA_HOME（JDK 1.8）与 CATALINA_HOME（Tomcat 9.0）
-if not defined JAVA_HOME (
-    echo [错误] 未设置 JAVA_HOME，请先配置为 JDK 1.8 的安装路径
+rem 由 env.bat 统一提供 JAVA_HOME（JDK 1.8）与 CATALINA_HOME（Tomcat 9.0）
+call "%~dp0env.bat"
+if not exist "%JAVA_HOME%\bin\java.exe" (
+    echo [错误] 未找到 JDK，请修改 env.bat 中的 CLUBSIGN_JDK
     pause
     exit /b 1
 )
-if not defined CATALINA_HOME (
-    echo [错误] 未设置 CATALINA_HOME，请先配置为 Tomcat 9.0 的安装路径
+if not exist "%CATALINA_HOME%\bin\startup.bat" (
+    echo [错误] 未找到 Tomcat 9，请修改 env.bat 中的 CLUBSIGN_TOMCAT
     pause
     exit /b 1
 )
