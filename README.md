@@ -64,15 +64,15 @@ ClubSign/
 
 ### 1. 组件与版本要求
 
-| 组件 | 版本要求 | 本机路径（`env.bat` 默认值） | 用途 |
+| 组件 | 版本要求 | 目录 / 配置方式 | 用途 |
 | --- | --- | --- | --- |
-| JDK | 1.8（必须） | `D:\Java\jdk1.8.0_504` | 编译与运行；Struts2 2.5 与 Tomcat 9 均要求 Java 8 |
-| Maven | 3.6+ | `D:\apache-maven-3.9.16` | 命令行构建 WAR（`mvn clean package`） |
-| MySQL | 8.0 | `C:\Program Files\MySQL\MySQL Server 8.0` | 数据库服务（Windows 服务名 `MySQL80`） |
-| Tomcat | 9.0（Servlet 3.1 / `javax.*`） | `D:\apache-tomcat-9.0.121` | Web 容器；**不可用 Tomcat 10**（`jakarta.*` 包名不兼容） |
-| Git | 2.40+ | `C:\Program Files\Git` | 版本管理与 GitHub 推送 |
+| JDK | 1.8（必须） | 安装目录由环境变量 `CLUBSIGN_JDK` 指定（`env.bat` 内置默认示例路径，他机按实际修改） | 编译与运行；Struts2 2.5 与 Tomcat 9 均要求 Java 8 |
+| Maven | 3.6+ | 目录由 `CLUBSIGN_MAVEN` 指定 | 命令行构建 WAR（`mvn clean package`） |
+| MySQL | 8.0 | 安装目录由 `CLUBSIGN_MYSQL` 指定；Windows 服务名 `MySQL80` | 数据库服务 |
+| Tomcat | 9.0（Servlet 3.1 / `javax.*`） | 目录由 `CLUBSIGN_TOMCAT` 指定 | Web 容器；**不可用 Tomcat 10**（`jakarta.*` 包名不兼容） |
+| Git | 2.40+ | 目录由 `CLUBSIGN_GIT` 指定 | 版本管理与 GitHub 推送 |
 
-> 注意：本机系统变量 `JAVA_HOME` 目前指向 `D:\jdk-24`（JDK 24）。JDK 24 无法用 `-source 1.8` 稳定编译本项目，**所有构建与运行请走 `env.bat`**，它会把 `JAVA_HOME` 覆盖为 JDK 8，且只影响当前命令行窗口。
+> 说明：`env.bat` 顶部的 `CLUBSIGN_*` 路径仅为本机默认示例，换机器时按实际安装目录修改，或在系统环境变量中覆盖对应 `CLUBSIGN_*`，无需改动系统 `JAVA_HOME`。注意：JDK 24 无法用 `-source 1.8` 稳定编译本项目，构建与运行请通过 `env.bat` 将 `JAVA_HOME` 指向 JDK 8，且只影响当前命令行窗口。
 
 ### 2. 环境变量统一入口：`env.bat`
 
@@ -214,7 +214,38 @@ http://localhost:8080/ClubSign/
 - **签到**：学生在签到时间窗内自助签到；管理员在报名名单中代签、撤销签到；查看全部签到记录。
 - **统计**：管理员总览（活动数、报名数、签到数、签到率）、活动维度统计、社团维度统计；学生个人报名/签到/即将参加统计。
 
-## 八、AI 工具使用声明
+## 八、分支与提交规范
+
+### 1. 分支模型
+
+| 分支 | 定位 | 合入方向 |
+| --- | --- | --- |
+| `main` | 可运行主干，始终保持可部署 | 由 `dev` 验收后合入 |
+| `dev` | 集成分支，汇总各功能改动 | 各 `feature/*` 完成后合入 |
+| `feature/功能名` | 功能分支，从 `dev` 拉出 | 通过 Pull Request 合入 `dev` |
+
+### 2. 提交信息格式
+
+提交信息统一采用 `类型(范围): 说明`，类型仅限下表：
+
+| 类型 | 含义 |
+| --- | --- |
+| `feat` | 新功能或新模块 |
+| `fix` | 缺陷修复 |
+| `refactor` | 不改变行为的重构 |
+| `docs` | 文档增改 |
+| `test` | 测试用例或测试脚本 |
+| `chore` | 构建、配置、依赖、脚本等杂项 |
+
+说明部分写清“做了什么、为什么做”，不写模糊的“更新代码”。
+
+### 3. 提交节奏
+
+- 单次提交聚焦一件事，不把多项工作压成一次提交；
+- 按功能 / 模块 / 文档拆分提交，便于审阅与回溯；
+- 本仓库提交均按上述类型与格式标注，提交范围与对应改动见 `AI_LOG.md`。
+
+## 九、AI 工具使用声明
 
 本项目在课程设计过程中使用了 AI 编程助手（豆包 / 大模型对话）作为辅助工具，使用范围包括：
 
