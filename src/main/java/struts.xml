@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE struts PUBLIC
+        "-//Apache Software Foundation//DTD Struts Configuration 2.5//EN"
+        "http://struts.apache.org/dtds/struts-2.5.dtd">
+<struts>
+
+    <constant name="struts.devMode" value="false"/>
+    <constant name="struts.i18n.encoding" value="UTF-8"/>
+    <constant name="struts.action.extension" value="action"/>
+    <constant name="struts.ui.theme" value="simple"/>
+    <constant name="struts.enable.DynamicMethodInvocation" value="false"/>
+
+    <!-- 公共访问：登录 / 注销入口 -->
+    <package name="public" namespace="/" extends="struts-default">
+
+        <global-results>
+            <result name="error">/WEB-INF/jsp/error.jsp</result>
+        </global-results>
+        <global-exception-mappings>
+            <exception-mapping exception="java.lang.Exception" result="error"/>
+        </global-exception-mappings>
+
+        <action name="toLogin" class="com.clubsign.action.LoginAction" method="input">
+            <result name="login">/WEB-INF/jsp/login.jsp</result>
+            <result name="logged" type="redirect">/activity_list.action</result>
+        </action>
+
+        <action name="doLogin" class="com.clubsign.action.LoginAction" method="doLogin">
+            <result name="success" type="redirect">/activity_list.action</result>
+            <result name="input">/WEB-INF/jsp/login.jsp</result>
+        </action>
+    </package>
+
+    <!-- 需登录的业务模块 -->
+    <package name="app" namespace="/" extends="struts-default">
+
+        <interceptors>
+            <interceptor name="loginCheck" class="com.clubsign.interceptor.LoginInterceptor"/>
+            <interceptor-stack name="appStack">
+                <interceptor-ref name="defaultStack"/>
+                <interceptor-ref name="loginCheck"/>
+            </interceptor-stack>
+        </interceptors>
+        <default-interceptor-ref name="appStack"/>
+
+        <global-results>
+            <result name="login" type="redirect">/toLogin.action</result>
+            <result name="error">/WEB-INF/jsp/error.jsp</result>
+        </global-results>
+        <global-exception-mappings>
+            <exception-mapping exception="java.lang.Exception" result="error"/>
+        </global-exception-mappings>
+
+        <action name="logout" class="com.clubsign.action.LoginAction" method="logout">
+            <result name="logout" type="redirect">/toLogin.action</result>
+        </action>
+
+        <!-- 活动管理 -->
+        <action name="activity_list" class="com.clubsign.action.ActivityAction" method="list">
+            <result name="list">/WEB-INF/jsp/activity/list.jsp</result>
+        </action>
+
+        <action name="activity_detail" class="com.clubsign.action.ActivityAction" method="detail">
+            <result name="detail">/WEB-INF/jsp/activity/detail.jsp</result>
+            <result name="detailError">/WEB-INF/jsp/error.jsp</result>
+        </action>
+
+        <action name="activity_add" class="com.clubsign.action.ActivityAction" method="input">
+            <result name="form">/WEB-INF/jsp/activity/form.jsp</result>
+        </action>
+
+        <action name="activity_edit" class="com.clubsign.action.ActivityAction" method="edit">
+            <result name="form">/WEB-INF/jsp/activity/form.jsp</result>
+            <result name="list" type="redirect">/activity_list.action</result>
+        </action>
+
+        <action name="activity_save" class="com.clubsign.action.ActivityAction" method="save">
+            <result name="saved" type="redirect">/activity_list.action</result>
+            <result name="form">/WEB-INF/jsp/activity/form.jsp</result>
+        </action>
+
+        <action name="activity_delete" class="com.clubsign.action.ActivityAction" method="delete">
+            <result name="deleted" type="redirect">/activity_list.action</result>
+        </action>
+
+        <action name="activity_publish" class="com.clubsign.action.ActivityAction" method="publish">
+            <result name="changed" type="redirect">/activity_list.action</result>
+        </action>
+
+        <action name="activity_close" class="com.clubsign.action.ActivityAction" method="close">
+            <result name="changed" type="redirect">/activity_list.action</result>
+        </action>
+
+        <action name="activity_participants" class="com.clubsign.action.ActivityAction" method="participants">
+            <result name="participants">/WEB-INF/jsp/activity/participants.jsp</result>
+            <result name="participantsError" type="redirect">/activity_list.action</result>
+        </action>
+
+        <!-- 报名 -->
+        <action name="registration_register" class="com.clubsign.action.RegistrationAction" method="register">
+            <result name="detail" type="redirect">/activity_detail.action?id=${activityId}</result>
+            <result name="my" type="redirect">/registration_my.action</result>
+        </action>
+
+        <action name="registration_cancel" class="com.clubsign.action.RegistrationAction" method="cancel">
+            <result name="detail" type="redirect">/activity_detail.action?id=${activityId}</result>
+            <result name="my" type="redirect">/registration_my.action</result>
+        </action>
+
+        <action name="registration_my" class="com.clubsign.action.RegistrationAction" method="my">
+            <result name="my">/WEB-INF/jsp/registration/my.jsp</result>
+        </action>
+
+        <!-- 签到 -->
+        <action name="checkin_do" class="com.clubsign.action.CheckInAction" method="doCheckIn">
+            <result name="detail" type="redirect">/activity_detail.action?id=${activityId}</result>
+            <result name="my" type="redirect">/registration_my.action</result>
+        </action>
+
+        <action name="checkin_manual" class="com.clubsign.action.CheckInAction" method="manual">
+            <result name="participants" type="redirect">/activity_participants.action?id=${activityId}</result>
+        </action>
+
+        <action name="checkin_revoke" class="com.clubsign.action.CheckInAction" method="revoke">
+            <result name="participants" type="redirect">/activity_participants.action?id=${activityId}</result>
+        </action>
+
+        <action name="checkin_list" class="com.clubsign.action.CheckInAction" method="list">
+            <result name="list">/WEB-INF/jsp/checkin/list.jsp</result>
+        </action>
+
+        <!-- 统计 -->
+        <action name="stat_index" class="com.clubsign.action.StatAction" method="index">
+            <result name="index">/WEB-INF/jsp/stat/index.jsp</result>
+        </action>
+
+        <action name="stat_mine" class="com.clubsign.action.StatAction" method="mine">
+            <result name="mine">/WEB-INF/jsp/stat/mine.jsp</result>
+        </action>
+
+    </package>
+</struts>
