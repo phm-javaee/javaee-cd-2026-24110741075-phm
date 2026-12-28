@@ -41,7 +41,10 @@ CREATE TABLE cs_club (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ------------------------------------------------------------
--- 活动表：status = 0草稿 / 1已发布 / 2已结束
+-- 活动表：status 活动状态枚举
+--   0 = 草稿（未发布，学生不可见）
+--   1 = 已发布（开放报名 / 进行中）
+--   2 = 已结束（活动已结束，停止报名与签到）
 -- ------------------------------------------------------------
 CREATE TABLE cs_activity (
   id               INT PRIMARY KEY AUTO_INCREMENT,
@@ -52,11 +55,11 @@ CREATE TABLE cs_activity (
   end_time         DATETIME     NOT NULL,
   sign_deadline    DATETIME     NOT NULL,
   max_participants INT          NOT NULL DEFAULT 50,
-  status           TINYINT      NOT NULL DEFAULT 0,
+  status           TINYINT      NOT NULL DEFAULT 0 COMMENT '活动状态：0 草稿 / 1 已发布 / 2 已结束',
   description      TEXT,
   create_time      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_activity_club FOREIGN KEY (club_id) REFERENCES cs_club (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='校园社团活动表';
 
 -- ------------------------------------------------------------
 -- 报名表：status = 1有效 / 0已取消；(activity_id, user_id) 唯一
