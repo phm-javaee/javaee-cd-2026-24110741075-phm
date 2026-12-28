@@ -1,4 +1,22 @@
+# ============================================================
+# 数据源配置示例
+# 用法：复制为 src/main/java/db.properties，按本机实际填写。
+#   Copy-Item db/db.properties.example src/main/java/db.properties
+# 注意：db.properties 含本机数据库密码，已被 .gitignore 排除，不入库。
+# ============================================================
+
+# --- 数据库连接基本参数 ---
 jdbc.driver=com.mysql.cj.jdbc.Driver
 jdbc.url=jdbc:mysql://localhost:3306/clubsign?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
 jdbc.username=root
-jdbc.password=请替换为你的数据库密码
+jdbc.password=your_password
+
+# --- 连接池参数（预留） ---
+# 说明：当前版本持久层为原生 JDBC（DriverManager 直连），尚未启用连接池，
+#       以下参数为后续接入 Druid / HikariCP 等连接池时的配置示范，
+#       现阶段不被 DBUtil 读取，仅作为配置模板保留。
+initialSize=5        # 连接池初始连接数
+maxActive=20         # 连接池最大活跃连接数
+maxIdle=10           # 最大空闲连接数
+minIdle=5            # 最小空闲连接数
+maxWait=30000        # 获取连接的最大等待时间（毫秒）
