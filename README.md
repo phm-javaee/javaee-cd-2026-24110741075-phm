@@ -57,7 +57,20 @@ ClubSign/
 └── src/
     ├── main/
     │   ├── java/com/clubsign/    # action / service / dao / entity / interceptor / util / exception
-    │   └── webapp/               # JSP 页面、静态资源、WEB-INF/lib 依赖 jar
+    │   └── webapp/
+    │       ├── index.jsp                  # 入口跳转页
+    │       ├── static/css/app.css         # 全局样式
+    │       └── WEB-INF/
+    │           ├── web.xml                # Struts2 过滤器与会话配置
+    │           ├── lib/                   # 第三方依赖 jar（与 pom.xml 版本一致）
+    │           └── jsp/
+    │               ├── login.jsp          # 登录页
+    │               ├── error.jsp          # 全局错误页
+    │               ├── common/            # header.jsp / footer.jsp 公共片段
+    │               ├── activity/          # list / detail / form / participants 活动页面
+    │               ├── registration/      # my.jsp 我的报名
+    │               ├── checkin/           # list.jsp 签到记录
+    │               └── stat/              # index.jsp 管理员统计 / mine.jsp 个人统计
 ```
 
 ## 四、开发环境（JDK / Maven / MySQL / Tomcat / Git）
