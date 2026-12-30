@@ -107,6 +107,36 @@ public class StatDao {
         }
     }
 
+    public ClubStat findClubStatById(Integer clubId) {
+        String sql = "SELECT c.id AS club_id, c.name AS club_name, "
+                + "COUNT(DISTINCT a.id) AS activity_count, "
+                + "COUNT(DISTINCT CASE WHEN r.status = 1 THEN r.id END) AS reg_count, "
+                + "COUNT(DISTINCT CASE WHEN r.status = 1 THEN k.id END) AS checkin_count "
+                + "FROM cs_club c "
+                + "LEFT JOIN cs_activity a ON a.club_id = c.id "
+                + "LEFT JOIN cs_registration r ON r.activity_id = a.id "
+                + "LEFT JOIN cs_checkin k ON k.registration_id = r.id "
+                + "WHERE c.id = ? "
+                + "GROUP BY c.id, c.name";
+        ClubStat stat = new ClubStat();
+        stat.setClubId(clubId);
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, clubId == null ? -1 : clubId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    stat.setClubName(rs.getString("club_name"));
+                    stat.setActivityCount(rs.getInt("activity_count"));
+                    stat.setRegCount(rs.getInt("reg_count"));
+                    stat.setCheckinCount(rs.getInt("checkin_count"));
+                }
+            }
+            return stat;
+        } catch (SQLException e) {
+            throw new RuntimeException("查询社团统计失败：" + e.getMessage(), e);
+        }
+    }
+
     public MineStat getMineStat(Integer userId) {
         String sql = "SELECT COUNT(*) AS reg_count, "
                 + "COALESCE(SUM(CASE WHEN k.id IS NOT NULL THEN 1 ELSE 0 END), 0) AS checkin_count, "

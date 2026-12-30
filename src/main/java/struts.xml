@@ -134,7 +134,19 @@
             <result name="index">/WEB-INF/jsp/stat/index.jsp</result>
         </action>
 
+        <action name="stat_global" class="com.clubsign.action.StatAction" method="global">
+            <result name="index">/WEB-INF/jsp/stat/index.jsp</result>
+        </action>
+
+        <action name="stat_club" class="com.clubsign.action.StatAction" method="club">
+            <result name="club">/WEB-INF/jsp/stat/club.jsp</result>
+        </action>
+
         <action name="stat_mine" class="com.clubsign.action.StatAction" method="mine">
+            <result name="mine">/WEB-INF/jsp/stat/mine.jsp</result>
+        </action>
+
+        <action name="stat_personal" class="com.clubsign.action.StatAction" method="personal">
             <result name="mine">/WEB-INF/jsp/stat/mine.jsp</result>
         </action>
 
