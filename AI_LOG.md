@@ -23,6 +23,7 @@
 | 10 | 2026-12-28 11:00 | 豆包 | 复查仓库交付清单与敏感信息 | 排除编译产物、IDE 配置、本地密码与绝对路径 | 提示 `.gitignore` 应忽略 build、.settings、真实配置文件 | 采纳；提供 `db.properties.example`，确认仓库内无真实密码与本地绝对路径 |
 | 11 | 2026-12-28 09:55 | 豆包 | 配置 JDK / Maven / MySQL / Tomcat / Git 环境与 GitHub 访问 | 项目需具备上述五套工具链，并能构建、部署、读写数据库与推送 GitHub | 提供 `pom.xml`、`env.bat`、`build.bat`、`deploy.bat`、`db-init.bat`、`check-env.ps1` 及 README 环境章节；安装 Git 2.56.1 并验证 GitHub 可达 | 采纳；本机实测 `mvn clean package` 生成 10.58 MB WAR、部署 Tomcat 9 后 admin 登录并读取 6 条演示活动、7 项环境自检全部通过 |
 | 12 | 2026-12-28 10:10 | 豆包 | 按仓库交付规范复核并对齐文档与代码、补充分支提交规范 | 对照表3 必备文件清单与分支/提交规范，逐条核对 README、SQL、需求、设计、测试文档与源码是否一致，消除文档与构建方式的矛盾 | 修正架构 ADR-6 为“Maven 构建 + 工程内 lib 双轨”，与 `pom.xml` 实际一致；README 去除写死的本机绝对路径表述并新增“分支与提交规范”章节（main/dev/feature 模型、提交类型与格式）；逐条核对报名、签到窗口、取消约束、统计口径与代码一致 | 全部采纳；环境脚本默认路径保留但改为可由 `CLUBSIGN_*` 环境变量覆盖的表述；文档未改动业务规则，仅做一致性对齐与规范补齐 |
+| 13 | 2026-12-30 09:50 | 豆包 | 按评审意见补全统计模块接口、连接池配置模板、统计测试用例与演示数据 | 评审指出统计 Action/Service 在接口清单体现不足、连接池配置模板不完整、测试用例缺少统计场景、演示数据未覆盖满员报名与多时间段签到 | 为 `StatAction` 补充 `global`/`club`/`personal` 独立统计入口，Service/DAO 增加按 `clubId` 查询单社团统计方法并在 `struts.xml` 注册映射；完善 `db.properties.example` 连接池参数（minIdle、maxWait、testWhileIdle）与生产密码安全注释；测试用例集新增全局准确性核对、社团权限隔离、个人统计边界值共 7 条；SQL 新增 2 个满员跨社团活动与多时间段签到记录 | 全部采纳；新增接口地址与 `struts.xml` 映射、Action 方法逐一 grep 核对一致，`mvn clean compile` 编译通过；文档中的活动/报名/签到数量与脚本演示数据同步更新；统计口径未改业务规则 |
 
 ## 说明
 

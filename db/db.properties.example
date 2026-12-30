@@ -9,6 +9,8 @@
 jdbc.driver=com.mysql.cj.jdbc.Driver
 jdbc.url=jdbc:mysql://localhost:3306/clubsign?useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
 jdbc.username=root
+# 生产环境必须替换为强密码；本示例为占位符 your_password，切勿在此填写真实密码。
+# 真实密码仅写入被 .gitignore 排除的 src/main/java/db.properties，不得提交到仓库。
 jdbc.password=your_password
 
 # --- 连接池参数（预留） ---
@@ -18,5 +20,6 @@ jdbc.password=your_password
 initialSize=5        # 连接池初始连接数
 maxActive=20         # 连接池最大活跃连接数
 maxIdle=10           # 最大空闲连接数
-minIdle=5            # 最小空闲连接数
-maxWait=30000        # 获取连接的最大等待时间（毫秒）
+minIdle=3            # 最小空闲连接数
+maxWait=60000        # 获取连接的最大等待时间（毫秒），超时抛出获取连接异常
+testWhileIdle=true   # 空闲时校验连接有效性，避免取出已失效的长连接（连接池接入后生效）
