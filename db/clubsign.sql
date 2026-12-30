@@ -132,7 +132,15 @@ INSERT INTO cs_activity
   (6, '社团迎新晚会（筹备中）', 1, '待定',
       DATE_ADD(NOW(), INTERVAL 20 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 20 DAY), INTERVAL 3 HOUR),
       DATE_ADD(NOW(), INTERVAL 15 DAY), 200, 0,
-      '面向新生的社团风采展示晚会，目前处于筹备阶段，暂未对外开放报名。');
+      '面向新生的社团风采展示晚会，目前处于筹备阶段，暂未对外开放报名。'),
+  (7, '算法集训营', 3, '实验楼 B201',
+      DATE_ADD(NOW(), INTERVAL 20 DAY), DATE_ADD(DATE_ADD(NOW(), INTERVAL 20 DAY), INTERVAL 1 DAY),
+      DATE_ADD(NOW(), INTERVAL 15 DAY), 3, 1,
+      '面向计算机协会会员的算法集训与组队训练，名额有限，报满即止（用于满员报名统计场景）。'),
+  (8, '新生篮球教学赛', 2, '西区篮球场',
+      DATE_SUB(NOW(), INTERVAL 6 DAY), DATE_SUB(NOW(), INTERVAL 5 DAY),
+      DATE_SUB(NOW(), INTERVAL 7 DAY), 2, 2,
+      '面向新生的篮球基础教学与友谊赛，已结束，签到记录用于不同时间段统计场景。');
 
 INSERT INTO cs_registration (id, activity_id, user_id, reg_time, status, remark) VALUES
   (1, 1, 2, DATE_SUB(NOW(), INTERVAL 1 DAY),  1, NULL),
@@ -144,15 +152,25 @@ INSERT INTO cs_registration (id, activity_id, user_id, reg_time, status, remark)
   (7, 4, 2, DATE_SUB(NOW(), INTERVAL 13 DAY),  1, NULL),
   (8, 4, 3, DATE_SUB(NOW(), INTERVAL 12 DAY),  1, NULL),
   (9, 4, 4, DATE_SUB(NOW(), INTERVAL 11 DAY),  1, NULL),
-  (10, 5, 2, DATE_SUB(NOW(), INTERVAL 1 DAY),  0, '临时有事，已取消');
+  (10, 5, 2, DATE_SUB(NOW(), INTERVAL 1 DAY),  0, '临时有事，已取消'),
+  (11, 7, 2, DATE_SUB(NOW(), INTERVAL 2 DAY),   1, NULL),
+  (12, 7, 3, DATE_SUB(NOW(), INTERVAL 1 DAY),   1, NULL),
+  (13, 7, 4, DATE_SUB(NOW(), INTERVAL 20 HOUR), 1, NULL),
+  (14, 8, 3, DATE_SUB(NOW(), INTERVAL 8 DAY),  1, NULL),
+  (15, 8, 4, DATE_SUB(NOW(), INTERVAL 8 DAY),  1, NULL);
 
 INSERT INTO cs_checkin (id, registration_id, checkin_time, checkin_type, operator_id) VALUES
   (1, 4, DATE_SUB(NOW(), INTERVAL 45 MINUTE), 'SELF', NULL),
   (2, 7, DATE_SUB(NOW(), INTERVAL 9 DAY),      'ADMIN', 1),
   (3, 8, DATE_SUB(NOW(), INTERVAL 9 DAY),      'ADMIN', 1),
-  (4, 9, DATE_SUB(NOW(), INTERVAL 9 DAY),      'ADMIN', 1);
+  (4, 9, DATE_SUB(NOW(), INTERVAL 9 DAY),      'ADMIN', 1),
+  (5, 5, DATE_SUB(NOW(), INTERVAL 1 DAY),       'SELF', NULL),
+  (6, 14, DATE_SUB(NOW(), INTERVAL 5 DAY),      'ADMIN', 1),
+  (7, 15, DATE_SUB(NOW(), INTERVAL 6 DAY),      'ADMIN', 1);
 
 -- 说明：
 -- 账号 admin / admin123（管理员）
 -- 账号 student1、student2、student3 / 123456（学生）
 -- 活动 2 正在进行中，可用 student2 自助签到，也可用管理员在报名名单中代签。
+-- 活动 7（算法集训营）、活动 8（新生篮球教学赛）报名人数均已达到上限，用于满员报名统计场景；
+-- 签到记录分布在 45 分钟前、1 天前、5 天前、6 天前、9 天前等不同时间段，用于统计时间分布核对。

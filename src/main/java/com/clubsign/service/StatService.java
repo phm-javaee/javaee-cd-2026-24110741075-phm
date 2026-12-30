@@ -24,6 +24,10 @@ public class StatService {
         return statDao.findClubStats();
     }
 
+    public ClubStat getClubStat(Integer clubId) {
+        return statDao.findClubStatById(clubId);
+    }
+
     public MineStat getMineStat(Integer userId) {
         return statDao.getMineStat(userId);
     }
